@@ -21,4 +21,10 @@ python app.py
 
 Open <http://127.0.0.1:5000/>.
 
-This repository contains the app source. GitHub Pages cannot run the Flask backend; use a Python-capable host to make the app publicly available.
+## Deploy on Render
+
+1. In Render, choose **New → Blueprint** and connect this repository.
+2. Render reads `render.yaml` and creates the web service. Enter your Gemini API key when prompted.
+3. Wait for the deploy to finish, then open the service URL.
+
+GitHub Pages cannot run the Flask backend.
