@@ -20,7 +20,6 @@
         <a href="#top">Home</a>
         <a href="#mentor">🤖 <span>AI Mentor</span></a>
         <a href="#skills">🌎 <span>Skills</span></a>
-        <a href="#coding">💻 <span>Coding Lab</span></a>
         <a class="nav-quiet" href="#coach">Career Coach</a>
         <a class="nav-quiet" href="#resume">Resume</a>
       </nav>
@@ -43,6 +42,31 @@
           <li>Career direction</li>
         </ul>
       </div>
+
+      <aside class="career-growth-sticker" aria-label="Career growth progress sticker">
+        <div class="sticker-glow"></div>
+        <div class="growth-card">
+          <div class="growth-card-top">
+            <span>CAREER GROWTH</span>
+            <b>+72%</b>
+          </div>
+          <div class="growth-scene">
+            <div class="growth-grid"></div>
+            <div class="growth-bars" aria-hidden="true">
+              <div class="growth-bar bar-one"><i></i></div>
+              <div class="growth-bar bar-two"><i></i></div>
+              <div class="growth-bar bar-three"><i></i></div>
+              <div class="growth-bar bar-four"><i></i></div>
+            </div>
+            <div class="growth-arrow" aria-hidden="true"><span></span></div>
+            <div class="growth-target" aria-hidden="true"><span>★</span></div>
+          </div>
+          <div class="growth-status">
+            <span class="growth-status-icon">↗</span>
+            <div><small>SKILL READINESS</small><strong>On the right track</strong></div>
+          </div>
+        </div>
+      </aside>
 
     </section>
 
@@ -150,30 +174,6 @@
       </div>
 
       <div class="generated-course" id="generated-course" hidden></div>
-    </section>
-
-    <section class="coding-lab section-wrap" id="coding" aria-label="Coding Agent workspace">
-      <div class="section-heading coding-heading">
-        <p class="eyebrow">CODING AGENT</p>
-        <h2>Write, understand, and improve with a safe learning workspace.</h2>
-        <p>The agent reviews code, explains errors, suggests tests, and shows what to learn next. Execution stays disabled until an isolated sandbox is configured.</p>
-      </div>
-
-      <div class="coding-workspace">
-        <div class="code-editor-panel">
-          <div class="coding-toolbar"><label>Language<select id="code-language"><option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Java</option><option>C</option><option>C++</option><option>SQL</option><option>HTML</option><option>CSS</option></select></label><span class="safe-badge">● Analysis safe</span></div>
-          <label class="code-label" for="code-input">Your code</label>
-          <textarea id="code-input" spellcheck="false" placeholder="def two_sum(nums, target):&#10;    # paste your code here&#10;    pass">def is_even(number):
-    return number % 2</textarea>
-          <div class="code-error-row"><label for="code-error">Error message <span>optional</span></label><input id="code-error" placeholder="e.g. NameError: name 'Solution' is not defined"></div>
-          <div class="code-actions"><button class="button button-primary" type="button" id="run-code-button">▶ Run</button><button class="button button-secondary" type="button" id="clear-output-button">Clear</button><button class="button button-secondary" type="button" data-code-action="explain">Explain</button><button class="button button-secondary" type="button" data-code-action="debug">Debug</button><button class="button button-secondary" type="button" data-code-action="review">Review</button><button class="button button-secondary" type="button" data-code-action="tests">Generate tests</button></div>
-          <div class="code-formation"><label for="code-problem">Code formation</label><textarea id="code-problem" rows="3" placeholder="Describe what you want to build, e.g. Write a Python function that finds two numbers adding to a target."></textarea><button class="button button-secondary" type="button" id="generate-code-button">Form code <span>→</span></button></div>
-        </div>
-        <aside class="code-agent-panel">
-          <div class="code-agent-header"><div><span class="chat-avatar">✦</span><div><strong>Career AI Coding Agent</strong><small>Learning-first code feedback</small></div></div><span class="online-dot" aria-label="Ready"></span></div>
-          <div class="code-output" id="code-output"><div class="code-empty-state"><span>⌘</span><strong>Choose an action</strong><p>Run your Python code for output, or ask the agent to explain, debug, review, or design tests.</p></div></div>
-        </aside>
-      </div>
     </section>
 
     <section class="showcase section-wrap">

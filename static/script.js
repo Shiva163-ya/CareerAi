@@ -13,93 +13,26 @@ const skillSearchResult = document.querySelector("#skill-search-result");
 const courseGenerator = document.querySelector("#course-generator");
 const courseForm = document.querySelector("#course-form");
 const generatedCourse = document.querySelector("#generated-course");
-const codeInput = document.querySelector("#code-input");
-const codeLanguage = document.querySelector("#code-language");
-const codeError = document.querySelector("#code-error");
-const codeOutput = document.querySelector("#code-output");
-const codeProblem = document.querySelector("#code-problem");
-const generateCodeButton = document.querySelector("#generate-code-button");
-const runCodeButton = document.querySelector("#run-code-button");
-const clearOutputButton = document.querySelector("#clear-output-button");
 let mentorMode = "guided";
 let hintLevel = 0;
 const on = (element, event, handler) => element?.addEventListener(event, handler);
 
-on(clearOutputButton, "click", () => {
-  codeOutput.innerHTML = "<div class=\"code-empty-state\"><span>⌘</span><strong>Output cleared</strong><p>Run the code or choose an analysis action.</p></div>";
+const growthSticker = document.querySelector(".career-growth-sticker");
+const growthCard = document.querySelector(".growth-card");
+
+on(growthSticker, "pointermove", (event) => {
+  if (!growthCard) return;
+  const rect = growthSticker.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  growthCard.style.setProperty("--tilt-x", `${(-7 + x * 18).toFixed(1)}deg`);
+  growthCard.style.setProperty("--tilt-y", `${(4 - y * 14).toFixed(1)}deg`);
 });
 
-on(runCodeButton, "click", async () => {
-  if (!codeInput.value.trim()) { codeOutput.textContent = "Paste code before running it."; return; }
-  runCodeButton.disabled = true;
-  runCodeButton.textContent = "Running...";
-  codeOutput.innerHTML = "<div class=\"code-thinking\">Running in a restricted subprocess<span>● ● ●</span></div>";
-  try {
-    const response = await fetch("/code/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: codeInput.value, language: codeLanguage.value }) });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || "Code could not run.");
-    const result = body.result;
-    codeOutput.innerHTML = `<div class="run-result ${result.ok ? "success" : "failure"}"><strong>${result.ok ? "✓ Execution successful" : "⚠ Execution failed"}</strong><span>${result.error_type || "Python"}</span></div><pre class="run-output"></pre><div class="sandbox-note"></div>`;
-    codeOutput.querySelector(".run-output").textContent = result.output;
-    codeOutput.querySelector(".sandbox-note").textContent = body.sandbox.note;
-  } catch (error) { codeOutput.innerHTML = `<div class="code-empty-state"><strong>Run unavailable</strong><p></p></div>`; codeOutput.querySelector("p").textContent = error.message || "Please try again."; }
-  finally { runCodeButton.disabled = false; runCodeButton.textContent = "▶ Run"; }
-});
-
-function renderGeneratedCode(solution, execution) {
-  codeOutput.innerHTML = `<div class="code-result-status"><strong>Code formation ready</strong><span>${codeLanguage.value}</span></div><pre class="generated-code-block"></pre><div class="code-fix"><strong>How it works</strong><p></p></div><div class="code-complexity"></div><div class="code-next-step"></div><div class="sandbox-note"></div>`;
-  codeOutput.querySelector(".generated-code-block").textContent = solution.code || "No code was returned.";
-  codeOutput.querySelector(".code-fix p").textContent = solution.explanation || "Review the generated code before using it.";
-  const complexity = solution.complexity || {};
-  codeOutput.querySelector(".code-complexity").textContent = `Complexity · Time: ${complexity.time || "unknown"} · Space: ${complexity.space || "unknown"}`;
-  codeOutput.querySelector(".code-next-step").textContent = `Next step: ${solution.next_step || "Read the explanation and test the idea with your own example."}`;
-  codeOutput.querySelector(".sandbox-note").textContent = execution.reason;
-}
-
-function renderCodeAnalysis(analysis, execution) {
-  codeOutput.innerHTML = `<div class="code-result-status"><strong></strong><span></span></div><p class="code-summary"></p><div class="code-findings"></div><div class="code-complexity"></div><div class="code-tests"><strong>Tests to try</strong><ul></ul></div><div class="code-next-step"></div>`;
-  codeOutput.querySelector(".code-result-status strong").textContent = analysis.status || "Reviewed";
-  codeOutput.querySelector(".code-result-status span").textContent = analysis.error_type && analysis.error_type !== "none" ? analysis.error_type : "analysis complete";
-  codeOutput.querySelector(".code-summary").textContent = analysis.summary || "Review complete.";
-  const findings = codeOutput.querySelector(".code-findings");
-  (analysis.findings || []).forEach((finding) => { const item = document.createElement("article"); item.className = `code-finding ${finding.severity || "info"}`; item.innerHTML = `<strong></strong><small></small><p></p>`; item.querySelector("strong").textContent = finding.title || "Finding"; item.querySelector("small").textContent = `Line ${finding.line || "unknown"}`; item.querySelector("p").textContent = finding.explanation || ""; findings.appendChild(item); });
-  const complexity = analysis.complexity || {};
-  codeOutput.querySelector(".code-complexity").textContent = `Complexity · Time: ${complexity.time || "unknown"} · Space: ${complexity.space || "unknown"}`;
-  const testList = codeOutput.querySelector(".code-tests ul");
-  (analysis.tests_to_try || []).forEach((test) => { const item = document.createElement("li"); item.textContent = test; testList.appendChild(item); });
-  codeOutput.querySelector(".code-next-step").textContent = `Next step: ${analysis.next_step || "Try one small change and review the result."}`;
-  if (analysis.suggested_fix) { const fix = document.createElement("div"); fix.className = "code-fix"; fix.innerHTML = "<strong>Suggested correction</strong><p></p>"; fix.querySelector("p").textContent = analysis.suggested_fix; codeOutput.insertBefore(fix, codeOutput.querySelector(".code-complexity")); }
-  if (!execution.available) { const note = document.createElement("div"); note.className = "sandbox-note"; note.textContent = execution.reason; codeOutput.appendChild(note); }
-}
-
-document.querySelectorAll("[data-code-action]").forEach((button) => {
-  button.addEventListener("click", async () => {
-    if (!codeInput.value.trim()) { codeOutput.textContent = "Paste code before asking the Coding Agent."; return; }
-    document.querySelectorAll("[data-code-action]").forEach((item) => { item.disabled = true; });
-    codeOutput.innerHTML = "<div class=\"code-thinking\">Career AI is reviewing<span>● ● ●</span></div>";
-    try {
-      const response = await fetch("/code/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: codeInput.value, language: codeLanguage.value, error: codeError.value, action: button.dataset.codeAction }) });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "The Coding Agent is unavailable.");
-      renderCodeAnalysis(body.analysis, body.execution);
-    } catch (error) { codeOutput.textContent = error.message || "The Coding Agent is unavailable."; }
-    finally { document.querySelectorAll("[data-code-action]").forEach((item) => { item.disabled = false; }); }
-  });
-});
-
-on(generateCodeButton, "click", async () => {
-  if (!codeProblem.value.trim()) { codeOutput.textContent = "Describe the program you want to form first."; return; }
-  generateCodeButton.disabled = true;
-  generateCodeButton.textContent = "Forming code...";
-  codeOutput.innerHTML = "<div class=\"code-thinking\">Career AI is forming a solution<span>● ● ●</span></div>";
-  try {
-    const response = await fetch("/code/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: codeProblem.value, language: codeLanguage.value, level: "Beginner" }) });
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || "Code formation is unavailable right now.");
-    codeInput.value = body.solution.code || "";
-    renderGeneratedCode(body.solution, body.execution);
-  } catch (error) { codeOutput.innerHTML = `<div class="code-empty-state"><strong>Code formation unavailable</strong><p></p><button class="button button-secondary" type="button" id="retry-code-generation">Try again</button></div>`; codeOutput.querySelector("p").textContent = error.message || "Please try again."; codeOutput.querySelector("button").addEventListener("click", () => generateCodeButton.click()); }
-  finally { generateCodeButton.disabled = false; generateCodeButton.innerHTML = "Form code <span>→</span>"; }
+on(growthSticker, "pointerleave", () => {
+  if (!growthCard) return;
+  growthCard.style.setProperty("--tilt-x", "-7deg");
+  growthCard.style.setProperty("--tilt-y", "4deg");
 });
 
 function renderCourse(course, cached) {
